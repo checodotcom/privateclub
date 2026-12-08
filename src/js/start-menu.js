@@ -10,17 +10,6 @@
   var submitBtn = form.querySelector('[type="submit"]');
   var dialog = document.getElementById('sent-dialog');
 
-  function showDialog() {
-    dialog.hidden = false;
-    dialog.querySelector('.btn[data-close]').focus();
-  }
-  function closeDialog() {
-    dialog.hidden = true;
-    btn.focus();
-  }
-  dialog.addEventListener('click', function (e) {
-    if (e.target.closest('[data-close]')) closeDialog();
-  });
   var URLISH = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|me|ly|be|fm|co|app|link)\b|\/\/)/i;
 
   function setOpen(open) {
@@ -39,8 +28,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!dialog.hidden) closeDialog();
-    else if (!menu.hidden) { setOpen(false); btn.focus(); }
+    if (!menu.hidden) { setOpen(false); btn.focus(); }
   });
 
   function check() {
@@ -77,7 +65,8 @@
       if (!r.ok) throw new Error(r.status);
       form.reset();
       setOpen(false);
-      showDialog();
+      btn.focus();
+      dialog.showModal();
     }).catch(function () {
       status.textContent = 'No se pudo enviar. Intenta más tarde.';
     }).then(function () {

@@ -31,4 +31,4 @@ Les dejo el enlace a la playlist a continuación, y cualquier comentario es bien
 
 ## La selección
 
-<iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/3XKoVU4Qiu8o3azP24mQro?utm_source=generator&si=543cd0c502774af0" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+<iframe title="Reproductor de Spotify de privateclub - Marzo 2025" data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/3XKoVU4Qiu8o3azP24mQro?utm_source=generator&si=543cd0c502774af0" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>

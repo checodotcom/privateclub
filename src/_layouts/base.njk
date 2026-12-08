@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="es"{% if desktop %} class="is-desktop-shell"{% endif %}>
 <head>
+  {% set pageTitle = "privateclub" if page.url == "/" else title + " — privateclub" %}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ title }} — privateclub</title>
+  <title>{{ pageTitle | escape }}</title>
   <link rel="stylesheet" href="/css/win95.css" />
   <link rel="icon" type="image/png" href="/img/pc-logo-corto.png" />
   <script>
@@ -12,7 +13,7 @@
   </script>
 
   {% set shareImage = "https://checoprivateclub.netlify.app/img/privateclub-share.png" %}
-  <meta property="og:title" content="{{ title }} — privateclub" />
+  <meta property="og:title" content="{{ pageTitle | escape }}" />
   <meta property="og:description" content="{{ excerpt or 'Selecciones musicales para escuchas activas e íntimas.' }}" />
   <meta property="og:image" content="{{ shareImage }}" />
   <meta property="og:image:type" content="image/png" />
@@ -22,7 +23,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://checoprivateclub.netlify.app{{ page.url }}" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="{{ title }} — privateclub" />
+  <meta name="twitter:title" content="{{ pageTitle | escape }}" />
   <meta name="twitter:description" content="{{ excerpt or 'Selecciones musicales para escuchas activas e íntimas.' }}" />
   <meta name="twitter:image" content="{{ shareImage }}" />
   <meta name="twitter:image:alt" content="Logotipo de privateclub en gris sobre fondo blanco" />
@@ -35,6 +36,7 @@
 {% elif page.url == "/selecciones/" %}{% set section = "selecciones" %}
 {% elif page.url == "/about/" %}{% set section = "about" %}
 {% elif page.url == "/mensajes/" %}{% set section = "mensajes" %}
+{% elif page.url == "/radio/" %}{% set section = "radio" %}
 {% endif %}
 
 {% if desktop %}
@@ -46,6 +48,7 @@
     </main>
     <!-- Open windows are created here by /js/desktop.js -->
     <div class="desktop-windows" id="desktop-windows"></div>
+    <span class="sr-only" id="window-resize-instructions">Usa las flechas para cambiar el tamaño y Mayús para hacerlo en pasos más grandes.</span>
   </div>
 {% else %}
   <div class="desktop">
@@ -58,10 +61,10 @@
         <span>🎵 privateclub — escuchas reposadas</span>
         <div class="titlebar-controls">
           <input type="checkbox" id="site-window-minimize" class="window-toggle window-minimize sr-only">
-          <label for="site-window-minimize" class="titlebar-btn">_</label>
+          <label for="site-window-minimize" class="titlebar-btn"><span aria-hidden="true">_</span><span class="sr-only">Minimizar</span></label>
           <input type="checkbox" id="site-window-maximize" class="window-toggle window-maximize sr-only">
-          <label for="site-window-maximize" class="titlebar-btn">□</label>
-          <a href="/" class="titlebar-btn">✕</a>
+          <label for="site-window-maximize" class="titlebar-btn"><span aria-hidden="true">□</span><span class="sr-only">Maximizar</span></label>
+          <a href="/" class="titlebar-btn" aria-label="Cerrar">✕</a>
         </div>
       </div>
       <div class="window-content">
@@ -107,6 +110,9 @@
               {% for tag in collections.tagList %}
                 <button type="button" class="tag tag-filter" data-tag="{{ tag }}" aria-pressed="false">{{ tag | tagLabel }}</button>
               {% endfor %}
+            </div>
+            <div class="tag-clear-row">
+              <button type="button" class="btn tag-clear" data-clear-filters aria-disabled="true">Quitar filtros</button>
             </div>
             {% endif %}
           </div>
@@ -162,12 +168,12 @@
   </div>
 
   <!-- Success dialog shown after sending a suggestion -->
-  <div class="win-dialog-backdrop" id="sent-dialog" hidden>
-    <div class="window win-dialog" role="alertdialog" aria-modal="true" aria-labelledby="sent-dialog-title" aria-describedby="sent-dialog-msg">
+  <dialog class="window win-dialog" id="sent-dialog" aria-labelledby="sent-dialog-title" aria-describedby="sent-dialog-msg">
+    <form method="dialog">
       <div class="window-titlebar">
         <span id="sent-dialog-title">Envío exitoso</span>
         <div class="titlebar-controls">
-          <button type="button" class="titlebar-btn" data-close aria-label="Cerrar">✕</button>
+          <button class="titlebar-btn" aria-label="Cerrar">✕</button>
         </div>
       </div>
       <div class="win-dialog-body">
@@ -175,14 +181,14 @@
         <p id="sent-dialog-msg">Gracias por el envío de sugerencia.</p>
       </div>
       <div class="win-dialog-actions">
-        <button type="button" class="btn" data-close>Ok</button>
+        <button class="btn" autofocus>Ok</button>
       </div>
-    </div>
-  </div>
+    </form>
+  </dialog>
 
   <!-- TASKBAR -->
   <div class="taskbar">
-    <button type="button" class="start-btn" id="start-btn" aria-haspopup="true" aria-expanded="false" aria-controls="start-menu">
+    <button type="button" class="start-btn" id="start-btn" aria-expanded="false" aria-controls="start-menu">
       <img class="start-icon" src="/img/icons/sugerencia.svg" alt="" width="16" height="16" />
       Sugerencia
     </button>
@@ -201,6 +207,7 @@
     </div>
   </div>
 
+  <script src="/js/radio-status.js" data-events-url="{{ radioEventsUrl | escape }}" defer></script>
   <script src="/js/desktop.js" defer></script>
   <script src="/js/start-menu.js" defer></script>
   {% if filterable %}<script src="/js/filter.js" defer></script>{% endif %}

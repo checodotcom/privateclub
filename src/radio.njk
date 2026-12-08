@@ -1,0 +1,39 @@
+---
+layout: base.njk
+title: Radio
+permalink: /radio/
+---
+{% set initialVolume = 70 %}
+<div class="window radio-player">
+  <div class="window-titlebar">
+    <span class="app-title"><img class="titlebar-icon" src="/img/icons/radio.svg" alt="" width="16" height="16" /> Radio</span>
+  </div>
+  <div class="window-content">
+    {% if radioStreamUrl %}
+      <audio id="radio-audio" preload="none" data-stream-url="{{ radioStreamUrl | escape }}" data-metadata-url="{{ radioMetadataUrl | escape }}" data-mount="{{ radioMount | escape }}"></audio>
+      <div class="radio-track">
+        <p id="radio-title" class="radio-track-title">privateclub</p>
+        <p id="radio-artist" class="radio-track-artist"></p>
+      </div>
+      <div class="radio-controls">
+        <button class="btn radio-play" id="radio-toggle" type="button" aria-label="Escuchar en vivo" title="Escuchar en vivo">
+          <span class="radio-play-icon" aria-hidden="true"></span>
+        </button>
+        <label class="radio-volume">
+          <img class="radio-speaker" src="/img/icons/radio-speaker.png" alt="" width="20" height="20">
+          <span class="sr-only">Volumen</span>
+          <input id="radio-volume" type="range" min="0" max="100" value="{{ initialVolume }}">
+        </label>
+        <span id="radio-device-volume" class="radio-device-volume" hidden>Volumen del dispositivo</span>
+      </div>
+      <script src="/js/radio.js" defer></script>
+    {% else %}
+      <p>Radio fuera del aire.</p>
+    {% endif %}
+  </div>
+  <div class="window-status-bar radio-status">
+    <span class="window-status-count" role="status">Estatus: <span id="radio-status">{% if radioStreamUrl %}Comprobando…{% else %}Sin transmisión{% endif %}</span></span>
+    <span class="window-status-count">Volumen: <span id="radio-volume-value">{% if radioStreamUrl %}{{ initialVolume }}%{% else %}—{% endif %}</span></span>
+  </div>
+  {% if radioStreamUrl %}<p class="radio-playback-status" id="radio-playback-status" role="status"></p>{% endif %}
+</div>

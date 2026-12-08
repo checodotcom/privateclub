@@ -16,11 +16,11 @@ eleventyComputed:
   <div class="window-titlebar">
     <span>🏷️ {{ tag }}</span>
     <div class="titlebar-controls">
-      <input type="checkbox" id="tag-window-minimize" class="window-toggle window-minimize sr-only">
+      <input type="checkbox" id="tag-window-minimize" class="window-toggle window-minimize sr-only" aria-label="Minimizar">
       <label for="tag-window-minimize" class="titlebar-btn">_</label>
-      <input type="checkbox" id="tag-window-maximize" class="window-toggle window-maximize sr-only">
+      <input type="checkbox" id="tag-window-maximize" class="window-toggle window-maximize sr-only" aria-label="Maximizar">
       <label for="tag-window-maximize" class="titlebar-btn">□</label>
-      <a href="/tags/" class="titlebar-btn">✕</a>
+      <a href="/tags/" class="titlebar-btn" aria-label="Cerrar">✕</a>
     </div>
   </div>
   <div class="window-content">

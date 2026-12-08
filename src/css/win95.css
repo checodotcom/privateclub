@@ -32,6 +32,7 @@
   --win-btn-face: #c0c0c0;
   --win-inset: #808080;
   --accent: #ff00ff;          /* neon magenta — the signature */
+  --accent-text: #951095;
 }
 
 /* ===== FOCUS VISIBILITY ===== */
@@ -160,13 +161,14 @@ button, input, select, textarea { font-weight: inherit; }
 }
 
 .desktop-hero {
-  flex: 1;
+  position: fixed;
+  inset: 0 0 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 24px 24px 56px 104px;
+  pointer-events: none;
 }
 
 .hero-logo {
@@ -281,6 +283,7 @@ button, input, select, textarea { font-weight: inherit; }
 .taskbar-clock {
   font-family: var(--win-font);
   font-size: 13px;
+  font-weight: 400;
   line-height: 1;
 }
 
@@ -394,8 +397,8 @@ button, input, select, textarea { font-weight: inherit; }
 }
 
 .titlebar-btn {
-  width: 18px;
-  height: 16px;
+  min-inline-size: 24px;
+  min-block-size: 24px;
   background: var(--win-gray);
   border-top: 2px solid var(--win-white);
   border-left: 2px solid var(--win-white);
@@ -618,7 +621,7 @@ button, input, select, textarea { font-weight: inherit; }
 
 .post-card-title a:hover {
   text-decoration: underline;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .post-card-date {
@@ -708,7 +711,7 @@ button, input, select, textarea { font-weight: inherit; }
 }
 
 .post-body a {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .post-body blockquote {
@@ -762,7 +765,7 @@ button, input, select, textarea { font-weight: inherit; }
 }
 
 .np-track {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 16px;
   display: block;
 }
@@ -852,7 +855,6 @@ button, input, select, textarea { font-weight: inherit; }
   .desktop-icon span:not(.icon-img) { max-width: 100%; padding: 1px 0; overflow-wrap: anywhere; }
   .desktop { padding: 0 12px 52px; }
   .desktop-icons { margin-bottom: 8px; }
-  .desktop-hero { padding: 24px 16px 56px; min-height: 0; }
   .hero-logo { max-width: 100%; }
   .desktop-grid {
     grid-template-columns: 1fr;
@@ -891,11 +893,45 @@ button, input, select, textarea { font-weight: inherit; }
   display: flex;
   flex-direction: column;
   min-width: 300px;
-  min-height: 200px;
+  min-height: 160px;
+  max-width: 100%;
+  max-height: 100%;
   pointer-events: auto;
 }
 
 .app-window[hidden] { display: none; }
+.app-window:focus-visible { outline: 1px dotted var(--win-black); outline-offset: 2px; }
+
+.window-resize-grip {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: end;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--win-darker);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.window-resize-grip::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(135deg, transparent 47%, var(--win-white) 47% 54%,
+    currentColor 54% 61%, transparent 61% 70%, var(--win-white) 70% 77%,
+    currentColor 77% 84%, transparent 84%);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.window-resize-grip:focus-visible { outline: 1px dotted currentColor; outline-offset: -2px; }
+.app-window.is-max .window-resize-grip { display: none; }
+.app-window:not(.is-max) .app-body { margin-bottom: 24px; }
 
 /* Inactive windows get the classic gray title bar */
 .app-window .window-titlebar {
@@ -908,6 +944,12 @@ button, input, select, textarea { font-weight: inherit; }
 .app-window.is-active .window-titlebar {
   background: var(--win-blue);
   color: var(--win-white);
+}
+
+/* Four-arrow cursor only where startDrag() in desktop.js moves the window:
+   not when maximized and not on phones */
+@media not all and (max-width: 700px) {
+  .app-window:not(.is-max) .window-titlebar { cursor: move; }
 }
 
 .app-title {
@@ -929,6 +971,12 @@ button, input, select, textarea { font-weight: inherit; }
 }
 
 button.titlebar-btn { appearance: none; }
+.titlebar-btn:focus-visible { outline: 1px dotted var(--win-black); outline-offset: -5px; }
+
+@media (pointer: coarse) {
+  .titlebar-btn { min-inline-size: 44px; min-block-size: 44px; }
+  .radio-play, .radio-volume input { min-block-size: 44px; }
+}
 
 /* Buttons with a pixel icon before the label */
 .btn-icon {
@@ -1031,6 +1079,8 @@ button.titlebar-btn { appearance: none; }
   }
   .app-window.is-fit { height: min(var(--fit-h), calc(100% - 96px)) !important; }
   .app-window.is-max { top: 0 !important; height: 100% !important; }
+  .app-window .window-resize-grip { display: none; }
+  .app-window:not(.is-max) .app-body { margin-bottom: 2px; }
   .taskbar-item { flex: 1 1 0; }
 }
 
@@ -1083,6 +1133,117 @@ button.titlebar-btn { appearance: none; }
 .album-tile:hover { background: var(--win-highlight); }
 .album-tile:hover .album-title,
 .album-tile:hover .album-date { color: var(--win-white); }
+
+/* ===== RADIO ===== */
+@media (min-width: 701px) {
+  .app-window--radio { min-height: 175px; }
+}
+
+.radio-desktop-live {
+  display: block;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+.desktop-icon[data-section="radio"].is-live img { filter: none; }
+
+.radio-track {
+  line-height: 1.25;
+  min-width: 0;
+  padding: 8px 2px;
+  text-align: center;
+}
+
+.radio-track-title,
+.radio-track-artist {
+  min-height: 1.25em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.radio-track-title { font-weight: 700; }
+.radio-track-artist { font-size: 14px; }
+
+.radio-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 2px 4px 12px;
+}
+
+.radio-play {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+}
+
+.radio-play-icon {
+  width: 12px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.radio-play.is-playing .radio-play-icon {
+  height: 11px;
+  width: 11px;
+  clip-path: none;
+}
+
+.radio-volume { display: flex; align-items: center; gap: 5px; }
+.radio-volume[hidden] { display: none; }
+.radio-speaker { image-rendering: pixelated; }
+
+.radio-volume input {
+  appearance: none;
+  width: 78px;
+  height: 26px;
+  cursor: pointer;
+  background: transparent;
+}
+
+.radio-volume input::-webkit-slider-runnable-track {
+  height: 4px;
+  border: 1px inset var(--win-white);
+}
+
+.radio-volume input::-moz-range-track {
+  height: 4px;
+  border: 1px inset var(--win-white);
+}
+
+.radio-volume input::-webkit-slider-thumb {
+  appearance: none;
+  width: 8px;
+  height: 17px;
+  margin-top: -8px;
+  border: 2px outset var(--win-gray);
+  border-radius: 0;
+  background: var(--win-gray);
+}
+
+.radio-volume input::-moz-range-thumb {
+  width: 8px;
+  height: 17px;
+  border: 2px outset var(--win-gray);
+  border-radius: 0;
+  background: var(--win-gray);
+}
+
+.radio-device-volume { font-size: 12px; }
+.radio-playback-status {
+  min-block-size: 2.4em;
+  padding: 3px 4px;
+  font-size: 14px;
+  line-height: 1.15;
+}
+.radio-status .window-status-count:first-child { flex: 1; }
+.radio-status .window-status-count:last-child { min-width: 13ch; white-space: nowrap; }
+.window-status-bar.radio-status::after { content: none; }
 
 /* ===== CONTACTO (Acerca de) ===== */
 .contact-window .window-content { padding: 4px; }
@@ -1140,6 +1301,20 @@ button.titlebar-btn { appearance: none; }
   flex: 1;
 }
 
+.app-window:has(> [data-desktop-status]) > .app-body {
+  margin-bottom: 0;
+}
+
+.app-window > [data-desktop-status] {
+  flex: none;
+  margin-inline: 2px;
+  min-block-size: 24px;
+}
+
+@media (min-width: 701px) {
+  .app-window:not(.is-max) > [data-desktop-status] { padding-inline-end: 24px; }
+}
+
 .is-embedded .desktop:has(.window--catalog) {
   display: flex;
   flex-direction: column;
@@ -1187,7 +1362,40 @@ button.tag {
 }
 
 .tag-filter:focus-visible { outline: 1px dotted var(--win-black); outline-offset: 1px; }
-.filter-empty { margin-top: 8px; color: var(--win-dark); }
+.filter-empty {
+  margin-top: 8px;
+  color: var(--win-dark);
+  /* It sits on a white panel, where .inset's white right/bottom edges vanish */
+  border-right-color: var(--win-gray);
+  border-bottom-color: var(--win-gray);
+}
+
+/* "Quitar filtros": under the tag list and inside the empty-result notice */
+.tag-clear-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+  padding: 7px 4px 2px;
+  border-top: 1px solid var(--win-dark);
+  box-shadow: inset 0 1px 0 var(--win-white); /* etched Win95 separator */
+}
+
+.tag-clear {
+  font-size: 14px;
+  line-height: 1.2;
+  padding: 2px 10px;
+}
+
+/* aria-disabled (not disabled) keeps keyboard focus on the button after clearing */
+.tag-clear[aria-disabled="true"] {
+  background: var(--win-gray);
+  border-color: var(--win-white) var(--win-darker) var(--win-darker) var(--win-white);
+  color: var(--win-dark);
+  text-shadow: 1px 1px 0 var(--win-white);
+  cursor: default;
+}
+
+.filter-empty .tag-clear { display: flex; margin-top: 8px; }
 
 /* ===== START MENU: suggestion form ===== */
 .start-menu {
@@ -1268,7 +1476,7 @@ button.tag {
   outline: none;
   resize: vertical;
 }
-.win-input:focus { box-shadow: inset 1px 1px 0 var(--win-black), 0 0 0 1px var(--win-blue); }
+.win-input:focus { outline: 1px solid var(--win-blue); outline-offset: 1px; }
 .form-hint { color: var(--win-darker); font-size: 14px; }
 .form-hint.is-error { color: #c00000; }
 .start-form.is-loading, .start-form.is-loading * { cursor: wait; }
@@ -1298,16 +1506,6 @@ button.tag {
 .form-actions .btn { min-width: 90px; justify-content: center; }
 
 /* ===== WIN95 MESSAGE BOX ===== */
-.win-dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 10001;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-.win-dialog-backdrop[hidden] { display: none; }
 .win-dialog { width: 340px; max-width: 100%; }
 .win-dialog .titlebar-btn { padding: 0; line-height: 1; }
 .win-dialog-body {
@@ -1369,11 +1567,17 @@ body.contactar { background: var(--win-gray); }
 }
 @media (prefers-reduced-motion: reduce) {
   .correo-hourglass { animation: none; }
+  .tag-list .tag-extra { transition: none; }
 }
-.correo-dialog {
+.win-dialog:is(dialog) {
   color: var(--win-black);
   max-width: calc(100% - 24px);
   padding: 0;
   margin: auto;
 }
-.correo-dialog::backdrop { background: transparent; }
+.win-dialog:is(dialog):modal { overscroll-behavior: contain; }
+.win-dialog:is(dialog)::backdrop {
+  background: transparent;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

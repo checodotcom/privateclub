@@ -5,11 +5,11 @@ layout: base.njk
   <div class="window-titlebar">
     <span>📝 {{ title }}</span>
     <div class="titlebar-controls">
-      <input type="checkbox" id="post-window-minimize" class="window-toggle window-minimize sr-only">
+      <input type="checkbox" id="post-window-minimize" class="window-toggle window-minimize sr-only" aria-label="Minimizar">
       <label for="post-window-minimize" class="titlebar-btn">_</label>
-      <input type="checkbox" id="post-window-maximize" class="window-toggle window-maximize sr-only">
+      <input type="checkbox" id="post-window-maximize" class="window-toggle window-maximize sr-only" aria-label="Maximizar">
       <label for="post-window-maximize" class="titlebar-btn">□</label>
-      <a href="/posts/" class="titlebar-btn">✕</a>
+      <a href="/posts/" class="titlebar-btn" aria-label="Cerrar">✕</a>
     </div>
   </div>
   <div class="window-content">
@@ -37,7 +37,7 @@ layout: base.njk
     {% if formato == "selecciones" and seleccionEmbed %}
       <div class="inset post-body" style="margin-bottom:12px;">
         <h2>La selección</h2>
-        <iframe style="border-radius:0" src="{{ seleccionEmbed }}" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <iframe style="width:100%;border:0" src="{{ seleccionEmbed }}" title="Reproductor de Spotify de {{ title | escape }}" height="352" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
       </div>
     {% endif %}
 

@@ -1,0 +1,15 @@
+[Unit]
+Description=Privateclub live radio status
+After=icecast2.service
+PartOf=icecast2.service
+
+[Service]
+User=icecast2
+Group=icecast
+RuntimeDirectory=privateclub-radio
+RuntimeDirectoryMode=0700
+ExecStart=/usr/bin/python3 /usr/local/lib/privateclub/radio-events.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

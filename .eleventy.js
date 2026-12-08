@@ -1,6 +1,32 @@
 const markdownIt = require("markdown-it")({ html: true });
 
 module.exports = function(eleventyConfig) {
+  const defaultStream = "https://ubuntu.tailb6b0dd.ts.net/live";
+  const radioStreamUrl = (process.env.RADIO_STREAM_URL ?? defaultStream).trim();
+  const defaultMetadataUrl = radioStreamUrl === defaultStream
+    ? new URL("/status-json.xsl", defaultStream).href
+    : "";
+  const radioMetadataUrl = (process.env.RADIO_METADATA_URL ?? defaultMetadataUrl).trim();
+  const defaultEventsUrl = radioStreamUrl === defaultStream
+    ? new URL("/radio-events", defaultStream).href
+    : "";
+  const radioEventsUrl = (process.env.RADIO_EVENTS_URL ?? defaultEventsUrl).trim();
+  for (const [name, value] of Object.entries({
+    RADIO_STREAM_URL: radioStreamUrl,
+    RADIO_METADATA_URL: radioMetadataUrl,
+    RADIO_EVENTS_URL: radioEventsUrl
+  })) {
+    if (!value) continue;
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) {
+      throw new Error(`${name} debe ser una URL HTTPS pública sin credenciales.`);
+    }
+  }
+  eleventyConfig.addGlobalData("radioStreamUrl", radioStreamUrl);
+  eleventyConfig.addGlobalData("radioMetadataUrl", radioMetadataUrl);
+  eleventyConfig.addGlobalData("radioEventsUrl", radioStreamUrl ? radioEventsUrl : "");
+  eleventyConfig.addGlobalData("radioMount", (process.env.RADIO_MOUNT ?? "/privateclub.mp3").trim());
+
   eleventyConfig.addPassthroughCopy("src/css");
   eleventyConfig.addPassthroughCopy("src/js");
   eleventyConfig.addPassthroughCopy("src/img");
