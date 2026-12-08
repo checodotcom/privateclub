@@ -19,6 +19,19 @@
   let station = 'connecting';
   let playing = false;
 
+  const trackInterval = 10000;
+  let trackTimer;
+  let trackRequest;
+  let candidate;
+
+  function stopTrackUpdates() {
+    clearTimeout(trackTimer);
+    trackTimer = undefined;
+    trackRequest?.abort();
+    trackRequest = undefined;
+    candidate = undefined;
+  }
+
   function renderStatus() {
     const label = playing && station === 'unknown' ? stationLabels.live : stationLabels[station];
     if (status.textContent !== label) status.textContent = label;
@@ -38,6 +51,7 @@
   function stop(message) {
     request += 1;
     playing = false;
+    stopTrackUpdates();
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -66,11 +80,17 @@
 
   audio.addEventListener('playing', function () {
     if (!audio.hasAttribute('src')) return;
-    const firstPlayback = playbackStatus.textContent === 'Conectando…';
     playing = true;
     showPlayback();
     renderStatus();
-    if (firstPlayback) updateTrack(request);
+    updateTrack();
+  });
+  audio.addEventListener('pause', function () {
+    if (audio.paused) {
+      playing = false;
+      stopTrackUpdates();
+      renderStatus();
+    }
   });
   audio.addEventListener('waiting', function () {
     if (playing) showPlayback('Reconectando…');
@@ -112,7 +132,7 @@
     }
   }
 
-  function showTrack(source) {
+  function readTrack(source) {
     let name = (source?.title || source?.['display-title'] || '').trim();
     let performer = (source?.artist || '').trim();
     const separator = ' - ';
@@ -123,29 +143,50 @@
       performer = name.slice(0, split).trim();
       name = name.slice(split + separator.length).trim();
     }
+    return { name, performer };
+  }
+
+  function showTrack(name = '', performer = '') {
     title.textContent = name || 'privateclub';
     artist.textContent = performer;
     title.title = name;
     artist.title = performer;
   }
 
-  async function updateTrack(currentRequest) {
-    if (!audio.dataset.metadataUrl) return;
+  async function updateTrack() {
+    if (!playing || station === 'offline' || !audio.dataset.metadataUrl || trackRequest || trackTimer) return;
+    const controller = new AbortController();
+    trackRequest = controller;
+    const timeout = setTimeout(() => controller.abort(), 5000);
     try {
       const response = await fetch(audio.dataset.metadataUrl, {
         cache: 'no-store',
         credentials: 'omit',
-        signal: AbortSignal.timeout(5000)
+        signal: controller.signal
       });
       if (!response.ok) throw new Error('Metadatos no disponibles');
-      const stats = (await response.json()).icestats;
-      if (!stats) throw new Error('Respuesta de Icecast no disponible');
-      const sources = stats.source;
+      const sources = (await response.json()).icestats?.source;
+      if (trackRequest !== controller) return;
       const activeSources = Array.isArray(sources) ? sources : sources ? [sources] : [];
       const source = activeSources.find(source => sourceMount(source) === audio.dataset.mount);
-      if (currentRequest === request) showTrack(source);
+      const track = readTrack(source);
+      // Two consecutive matching samples confirm the track heard on air.
+      if (track.name && track.name === candidate?.name && track.performer === candidate.performer
+          && (title.title !== track.name || artist.title !== track.performer)) {
+        showTrack(track.name, track.performer);
+      }
+      candidate = track;
     } catch {
-      if (currentRequest === request) showTrack();
+      if (trackRequest === controller) candidate = undefined;
+    } finally {
+      clearTimeout(timeout);
+      if (trackRequest === controller) {
+        trackRequest = undefined;
+        trackTimer = setTimeout(() => {
+          trackTimer = undefined;
+          updateTrack();
+        }, trackInterval);
+      }
     }
   }
 
@@ -161,12 +202,25 @@
     unsubscribe = feed.subscribe(function (state) {
       station = state;
       renderStatus();
-      if (station === 'offline') showTrack();
+      if (station === 'offline') {
+        stopTrackUpdates();
+        showTrack();
+      } else if (station === 'live') {
+        updateTrack();
+      }
     });
   }
   document.addEventListener('DOMContentLoaded', subscribe, { once: true });
-  window.addEventListener('pagehide', function () { unsubscribe?.(); });
+  window.addEventListener('pagehide', function () {
+    playing = false;
+    stopTrackUpdates();
+    unsubscribe?.();
+  });
   window.addEventListener('pageshow', function (event) {
-    if (event.persisted) subscribe();
+    if (event.persisted) {
+      playing = !audio.paused && !audio.ended;
+      subscribe();
+      updateTrack();
+    }
   });
 })();
