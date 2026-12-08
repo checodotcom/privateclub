@@ -21,4 +21,4 @@ En la descripción del álbum el grupo menciona que este lanzamiento se aloja en
 
 No ha sido fácil diseccionar este álbum. Llevo más de un par de sesiones disfrutando de _Given Nature_, y su base instrumental de jazz complementada con percusiones y arreglos electrónicos sitúan a este proyecto en un mundo de fronteras borrosas, logrando deleitarnos como pocos proyectos se proponen actualmente.
 
-<iframe style="border: 0; width: 350px; height: 786px;" src="https://bandcamp.com/EmbeddedPlayer/album=2382124688/size=large/bgcol=ffffff/linkcol=0687f5/transparent=true/" seamless><a href="https://stratasonic.bandcamp.com/album/given-nature">Given Nature by ANiML</a></iframe>
+<iframe title="Reproductor de Bandcamp de ANiML - Given Nature" style="border: 0; width: 350px; height: 786px;" src="https://bandcamp.com/EmbeddedPlayer/album=2382124688/size=large/bgcol=ffffff/linkcol=0687f5/transparent=true/" loading="lazy"><a href="https://stratasonic.bandcamp.com/album/given-nature">Given Nature by ANiML</a></iframe>

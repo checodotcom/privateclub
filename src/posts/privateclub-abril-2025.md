@@ -18,7 +18,7 @@ La selección de privateclub de abril trae consigo varios de los géneros que fr
 
 ## La selección
 
-<iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/5TxekzmrRXxFgQgpiRsowC?utm_source=generator&si=d0c24fdafacc408c" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+<iframe title="Reproductor de Spotify de privateclub - Abril 2025" data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/5TxekzmrRXxFgQgpiRsowC?utm_source=generator&si=d0c24fdafacc408c" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
 
 Inicio procurando ritmos lentos que comienzan a prepararte para lo que está por venir, el reggae-dub de Superstylin’ funge como la intro y conecta con bel canto y su dance noventero, y la narrativa de Confetti por Marine Neuilly con el verso que me encantó: “Faut pas rêver c’est l’ironie” (No deberías soñar, es irónico).
 

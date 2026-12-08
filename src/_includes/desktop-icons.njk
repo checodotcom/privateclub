@@ -25,4 +25,9 @@
     </span>
     <span>Mensajes</span>
   </a>
+  <a class="desktop-icon{% if section == 'radio' %} is-active{% endif %}" data-section="radio" href="/radio/">
+    <img src="/img/icons/radio.svg" data-live-src="/img/icons/radio-live.svg" alt="" width="32" height="32" />
+    <span>Radio <small class="radio-desktop-live" hidden>(en vivo)</small></span>
+  </a>
 </nav>
+<span class="sr-only" id="radio-announcement" role="status"></span>

@@ -16,6 +16,6 @@ La selección de Junio contiene mucha fusión de géneros como acostumbro, elect
 
 ## La selección
 
-<iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/6gBTr4LQtw79fTNwHPt7Gp?utm_source=generator&si=a8a542e826324952" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+<iframe title="Reproductor de Spotify de privateclub - Junio 2025" data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/6gBTr4LQtw79fTNwHPt7Gp?utm_source=generator&si=a8a542e826324952" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
 
 ##
